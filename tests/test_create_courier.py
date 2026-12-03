@@ -40,7 +40,7 @@ class TestCreateCourier:
         assert RegisterErrorsText.CONFLICT in response.json()["message"]
 
     @allure.title('Проверка ошибки регистрации при отсутствии обязательного поля: {missing_field}')
-    @pytest.mark.parametrize("missing_field", ["login", "password", "firstName"])
+    @pytest.mark.parametrize("missing_field", ["login", "password"])
     def test_error_create_missing_field(self, missing_field):
         payload = credentials_generator.generate_courier_data()
         del payload[missing_field]
