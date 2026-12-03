@@ -1,1 +1,0 @@
-{"uuid": "fc34a999-c124-47f6-a31f-935395dd6fee", "children": ["1ca8af03-a3af-4747-afed-dd877ce3ff93"], "befores": [{"name": "registered_credentials", "status": "passed", "start": 1796254145195, "stop": 1796254145272}], "afters": [{"name": "registered_credentials::<lambda>", "start": 1796254145417}], "start": 1796254145195, "stop": 1796254145417}

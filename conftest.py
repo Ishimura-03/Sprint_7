@@ -1,36 +1,27 @@
-import sys
-import os
-
 import allure
 import pytest
-import requests
 
-from utils.constants import Urls
-from utils.credentials import Credentials, CredentialsGenerator
-from utils.order_data import OrderData
+from api.courier_api import delete_courier_by_id, login_courier, register_courier
+from data import credentials_generator
 
-# Добавляем текущую директорию в sys.path
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 @pytest.fixture
-def credentials():
-    return CredentialsGenerator.generate()
+def new_courier():
+    payload = credentials_generator.generate_courier_data()
+
+    yield payload
+
+    with allure.step("Удалить тестового курьера после теста"):
+        login_response = login_courier(
+            {"login": payload["login"], "password": payload["password"]}
+        )
+        if login_response.status_code == 200:
+            delete_courier_by_id(login_response.json()["id"])
+
 
 @pytest.fixture
-def registered_credentials():
-    return Credentials.registered_user()
+def registered_courier(new_courier):
+    response = register_courier(new_courier)
+    assert response.status_code == 201
 
-@pytest.fixture
-def deafault_order():
-    return OrderData.test_order()
-
-@pytest.fixture
-def delete_courier():
-    def _delete(credentials: Credentials):
-        with allure.step("Запрос авторизация зареганного курьера."):
-            login_response = requests.post(Urls.BASE_URL + Urls.LOGIN_PATH, credentials.toLoginMap())
-        courier_id = login_response.json()['id']
-        with allure.step("Запрос на удаление зарегистрированного курьера."):
-            delete_response = requests.delete(Urls.BASE_URL + Urls.DELETE_PATH + str(courier_id))
-        return delete_response.status_code == 200
-    return _delete
+    yield new_courier

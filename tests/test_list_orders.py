@@ -1,13 +1,13 @@
 import allure
-import requests
 
-from utils.constants import Urls
+from api.orders_api import get_orders
+
 
 class TestListOrders:
-    @allure.feature('Функциональность получения списка заказа.')
-    @allure.title('Проверка успешного получения списка заказа.')
+
+    @allure.title('Проверка успешного получения списка заказов')
     def test_get_list_orders(self):
-        url = Urls.BASE_URL + Urls.CREATE_ORDER_PATH
-        with allure.step("Запрос получение списка заказа."):
-            response = requests.get(url)
-        assert response.status_code == 200 and response.json()['orders'] is not None
+        response = get_orders()
+
+        assert response.status_code == 200
+        assert isinstance(response.json()['orders'], list)
