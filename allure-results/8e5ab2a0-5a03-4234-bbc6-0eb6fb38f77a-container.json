@@ -1,1 +1,0 @@
-{"uuid": "55513fac-7099-4223-8ee8-f4dd4971da7d", "befores": [{"name": "color", "status": "passed", "start": 1796252335969, "stop": 1796252335969}], "afters": [{"name": "color::<lambda>", "start": 1796252336068}], "start": 1796252335969, "stop": 1796252336068}
