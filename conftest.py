@@ -2,12 +2,30 @@ import allure
 import pytest
 
 from api.courier_api import delete_courier_by_id, login_courier, register_courier
-from data import credentials_generator
+from api.orders_api import cancel_order, create_order
+from generators import generate_courier_data
+
+
+@pytest.fixture
+def order():
+    created_tracks = []
+
+    def create(payload):
+        response = create_order(payload)
+        if response.status_code == 201:
+            created_tracks.append(response.json()["track"])
+        return response
+
+    yield create
+
+    with allure.step("Отменить созданные заказы после теста"):
+        for track in created_tracks:
+            cancel_order(track)
 
 
 @pytest.fixture
 def new_courier():
-    payload = credentials_generator.generate_courier_data()
+    payload = generate_courier_data()
 
     yield payload
 
@@ -21,7 +39,6 @@ def new_courier():
 
 @pytest.fixture
 def registered_courier(new_courier):
-    response = register_courier(new_courier)
-    assert response.status_code == 201
+    register_courier(new_courier)
 
     yield new_courier

@@ -1,7 +1,6 @@
 import allure
 import pytest
 
-from api.orders_api import cancel_order, create_order
 from data.order_data import ORDER_BODY
 from helpers.order_helpers import copy_order_with
 
@@ -15,12 +14,10 @@ class TestCreateOrder:
         ['BLACK', 'GREY'],
         []
     ])
-    def test_create_order(self, color):
+    def test_create_order(self, order, color):
         payload = copy_order_with(ORDER_BODY, color=color)
 
-        response = create_order(payload)
+        response = order(payload)
 
         assert response.status_code == 201
         assert response.json()['track'] is not None
-
-        cancel_order(response.json()['track'])

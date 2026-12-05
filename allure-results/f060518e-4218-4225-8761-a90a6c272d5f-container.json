@@ -1,0 +1,1 @@
+{"uuid": "ea8e417c-6c0b-455c-8155-22d484b1f525", "children": ["005e7d69-e356-4124-b8f6-eb295419b639"], "befores": [{"name": "delete_courier", "status": "passed", "start": 1796254073047, "stop": 1796254073047}], "afters": [{"name": "delete_courier::<lambda>", "start": 1796254073325}], "start": 1796254073047, "stop": 1796254073325}

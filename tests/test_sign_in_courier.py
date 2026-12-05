@@ -2,14 +2,15 @@ import allure
 import pytest
 
 from api.courier_api import login_courier
-from data import credentials_generator
+from generators import generate_courier_data, generate_login, generate_login_data, generate_password
 from utils.constants import SignInErrorsText
+
 
 class TestSignInCourier:
 
     @allure.title('Проверка успешной авторизации курьера')
     def test_sign_in_courier(self, registered_courier):
-        payload = credentials_generator.generate_login_data(
+        payload = generate_login_data(
             registered_courier["login"], registered_courier["password"]
         )
 
@@ -20,7 +21,7 @@ class TestSignInCourier:
 
     @allure.title('Проверка ошибки авторизации с неверным паролем у зарегистрированного курьера')
     def test_error_sign_in_wrong_password(self, registered_courier):
-        payload = credentials_generator.generate_login_data(
+        payload = generate_login_data(
             registered_courier["login"], "неверный_пароль"
         )
 
@@ -31,8 +32,8 @@ class TestSignInCourier:
 
     @allure.title('Проверка ошибки авторизации с незарегистрированным логином')
     def test_error_sign_in_nonexistent_login(self):
-        payload = credentials_generator.generate_login_data(
-            credentials_generator.generate_login(), credentials_generator.generate_password()
+        payload = generate_login_data(
+            generate_login(), generate_password()
         )
 
         response = login_courier(payload)
@@ -44,8 +45,8 @@ class TestSignInCourier:
     @pytest.mark.parametrize("missing_field", ["login", "password"])
     def test_error_sign_in_missing_field(self, missing_field):
         payload = {
-            "login": credentials_generator.generate_login(),
-            "password": credentials_generator.generate_password(),
+            "login": generate_login(),
+            "password": generate_password(),
         }
         del payload[missing_field]
 

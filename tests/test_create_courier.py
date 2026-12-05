@@ -1,24 +1,9 @@
 import allure
 import pytest
-import requests
 
-from data import credentials_generator
-from utils.constants import RegisterErrorsText, Urls
-
-
-@allure.step("Зарегистрировать курьера")
-def register_courier(payload):
-    return requests.post(Urls.BASE_URL + Urls.CREATE_PATH, data=payload)
-
-
-@allure.step("Авторизовать курьера")
-def login_courier(payload):
-    return requests.post(Urls.BASE_URL + Urls.LOGIN_PATH, data=payload)
-
-
-@allure.step("Удалить курьера")
-def delete_courier(courier_id):
-    return requests.delete(f"{Urls.BASE_URL}{Urls.DELETE_PATH}{courier_id}")
+from api.courier_api import delete_courier_by_id, login_courier, register_courier
+from generators import generate_courier_data
+from utils.constants import RegisterErrorsText
 
 
 class TestCreateCourier:
@@ -42,7 +27,7 @@ class TestCreateCourier:
     @allure.title('Проверка ошибки регистрации при отсутствии обязательного поля: {missing_field}')
     @pytest.mark.parametrize("missing_field", ["login", "password"])
     def test_error_create_missing_field(self, missing_field):
-        payload = credentials_generator.generate_courier_data()
+        payload = generate_courier_data()
         del payload[missing_field]
 
         response = register_courier(payload)
@@ -58,7 +43,7 @@ class TestDeleteCourier:
         login_response = login_courier(registered_courier)
         courier_id = login_response.json()["id"]
 
-        response = delete_courier(courier_id)
+        response = delete_courier_by_id(courier_id)
 
         assert response.status_code == 200
         assert response.json()["ok"] is True
